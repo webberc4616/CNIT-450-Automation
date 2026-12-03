@@ -32,6 +32,12 @@ interfaces:
       group: 10
       virtual_ip: 10.47.192.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan15
     description: "Wireless VLAN"
     ip: 10.47.193.2
@@ -41,6 +47,12 @@ interfaces:
       group: 15
       virtual_ip: 10.47.193.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan20
     description: "HR"
     ip: 10.47.194.2
@@ -50,6 +62,12 @@ interfaces:
       group: 20
       virtual_ip: 10.47.195.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan30
     description: "Finance"
     ip: 10.47.196.2
@@ -59,6 +77,12 @@ interfaces:
       group: 30
       virtual_ip: 10.47.197.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan40
     description: "Executives"
     ip: 10.47.198.2
@@ -68,6 +92,12 @@ interfaces:
       group: 40
       virtual_ip: 10.47.199.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan50
     description: "Users"
     ip: 10.47.200.2
@@ -78,6 +108,12 @@ interfaces:
       virtual_ip: 10.47.201.254
       priority: 110
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan60
     description: "Guests"
     ip: 10.47.202.2
@@ -88,6 +124,12 @@ interfaces:
       virtual_ip: 10.47.203.254
       priority: 110
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan70
     description: "Voice"
     ip: 10.47.204.2
@@ -98,9 +140,15 @@ interfaces:
       priority: 110
       virtual_ip: 10.47.205.254
       preempt: true
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
   - name: Vlan80
     description: "Servers"
-    ip: 10.47.206.1
+    ip: 10.47.206.2
     mask: 255.255.254.0
     hsrp:
       version: 2
@@ -108,7 +156,13 @@ interfaces:
       priority: 110
       virtual_ip: 10.47.207.254
       preempt: true
-  - name: Lo0
+      timers: "msec 500 msec 1500"
+      track: 100
+      track_decrement: 20
+    helper_addresses:
+        - 10.47.206.101
+        - 10.47.206.102
+  - name: Loopback0
     description: "Loopback Interface"
     ip: 10.47.209.4
     mask: 255.255.255.255
@@ -134,6 +188,8 @@ misc_config:
       - "name Voice"
       - "vlan 80"
       - "name Servers"
+      - "vlan 999"
+      - "name Native"
   
 
   - description: "Hostname and routing"
@@ -153,9 +209,10 @@ misc_config:
       - "network 10.47.204.0 0.0.1.255"
       - "network 10.47.206.0 0.0.1.255"
       - "network 10.47.208.0 0.0.0.3"
-      - "network 10.47.208.4 0.0.0.0"
+      - "network 10.47.208.4 0.0.0.3"
       - "network 10.47.208.8 0.0.0.3"
-      - "network 10.47.208.12 0.0.0.0"
+      - "network 10.47.208.12 0.0.0.3"
+      - "network 10.47.209.4 0.0.0.0"
   - description: "EIGRP default af-interface passive"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface default"]
     lines:
@@ -176,3 +233,95 @@ misc_config:
   - description: "Configure SNMP community"
     lines:
       - "snmp-server community KEVTECHOPS69ASZBX RO"
+  - description: "IP SLA 1"
+    parents: ["ip sla 1"]
+    lines:
+      - "icmp-echo 10.47.17.3 source-interface GigabitEthernet1/0/1"
+      - "timeout 500"
+      - "frequency 1"
+
+  - description: "IP SLA 2"
+    parents: ["ip sla 2"]
+    lines:
+      - "icmp-echo 10.47.17.4 source-interface GigabitEthernet1/0/1"
+      - "timeout 500"
+      - "frequency 1"
+
+  - description: "Schedule IP SLA"
+    lines:
+      - "ip sla schedule 1 life forever start-time now"
+      - "ip sla schedule 2 life forever start-time now"
+  - description: "Track IP SLA 1"
+    lines:
+      - "track 10 ip sla 1 reachability"
+
+  - description: "Track IP SLA 2"
+    lines:
+      - "track 20 ip sla 2 reachability"
+
+  - description: "Track interface"
+    lines:
+      - "track 30 interface GigabitEthernet1/0/1 line-protocol"
+
+  - description: "Track SLA list"
+    parents: ["track 50 list boolean or"]
+    lines:
+      - "object 10"
+      - "object 20"
+
+  - description: "Track combined list"
+    parents: ["track 100 list boolean and"]
+    lines:
+      - "object 30"
+      - "object 50"
+      - "delay up 30 down 1"
+  - description: "Configure logging"
+    lines:
+      - "logging host 10.47.78.108"
+      - "logging trap informational"
+      - "logging source-interface Vlan10"
+      - "service timestamps log datetime msec localtime show-timezone"
+      - "service sequence-numbers"
+      - "logging origin-id hostname"
+  - description: "Enable AAA"
+    lines:
+      - "aaa new-model"
+  - description: "Configure RADIUS server"
+    parents: ["radius server AS-RAD"]
+    lines:
+      - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
+      - "timeout 3"
+      - "retransmit 2"
+      - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
+  - description: "Configure RADIUS server group"
+    parents: ["aaa group server radius AS-RAD-GRP"]
+    lines:
+      - "server name AS-RAD"
+  - description: "Configure RADIUS source interface and AAA policies"
+    lines:
+      - "ip radius source-interface Loopback0"
+      - "aaa authentication login LOGIN group AS-RAD-GRP local"
+      - "aaa authorization exec EXEC group AS-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa authentication login CONSOLE local"
+  - description: "Configure console authentication"
+    parents: ["line console 0"]
+    lines:
+      - "login authentication CONSOLE"
+  - description: "Configure VTY authentication"
+    parents: ["line vty 0 4"]
+    lines:
+      - "login authentication LOGIN"
+      - "authorization exec EXEC"
+      - "transport input ssh"
+  - description: "Configure device access"
+    lines:
+      - "ip domain-name kevtechops.net"
+      - "username as_admin privilege 15 secret as_secret"
+      - "ipv6 unicast-routing"
+
+  - description: "Configure SSH"
+    parents: ["line vty 0 15"]
+    lines:
+      - "transport input ssh"
+      - "login local"
