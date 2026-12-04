@@ -6,6 +6,12 @@ interfaces:
   - name: FastEthernet0/2
     mode: trunk
     native_vlan: 999
+  - name: Fastethernet0/13
+    mode: access
+    native_vlan: 10
+  - name: Fastethernet0/14
+    mode: access
+    native_vlan: 10
   - name: Vlan10
     description: "Management VLAN"
     ip: 10.47.64.3
@@ -52,6 +58,11 @@ misc_config:
       - "service timestamps log datetime msec localtime show-timezone"
       - "service sequence-numbers"
       - "logging origin-id hostname"
+  - description: "VTP configuration"
+    lines:
+      - "vtp mode client"
+      - "vtp domain KEVTECHOPS_NA"
+      - "vtp version 2"
   - description: "Configure VTY lines for SSH"
     parents: ["line vty 0 15"]
     lines:
@@ -64,3 +75,34 @@ misc_config:
   - description: "Configure SNMP community"
     lines:
       - "snmp-server community KEVTECHOPS69NAZBX RO"
+  - description: "Enable AAA"
+    lines:
+      - "aaa new-model"
+  - description: "Configure RADIUS server"
+    parents: ["radius server AS-RAD"]
+    lines:
+      - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
+      - "timeout 3"
+      - "retransmit 2"
+      - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
+  - description: "Configure RADIUS server group"
+    parents: ["aaa group server radius AS-RAD-GRP"]
+    lines:
+      - "server name NA-RAD"
+  - description: "Configure RADIUS source interface and AAA policies"
+    lines:
+      - "ip radius source-interface Loopback0"
+      - "aaa authentication login LOGIN group AS-RAD-GRP local"
+      - "aaa authorization exec EXEC group AS-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa authentication login CONSOLE local"
+  - description: "Configure VTY authentication"
+    parents: ["line vty 0 4"]
+    lines:
+      - "login authentication LOGIN"
+      - "authorization exec EXEC"
+      - "transport input ssh"
+  - description: "Configure console authentication"
+    parents: ["line console 0"]
+    lines:
+      - "login authentication CONSOLE"
