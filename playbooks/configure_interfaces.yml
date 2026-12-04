@@ -3,38 +3,101 @@
   gather_facts: false
 
   tasks:
-    - name: Configure interface settings
-      cisco.ios.ios_config:
-        parents: "interface {{ item.name }}"
-        lines: "{{ ['description ' ~ item.description] + (['ip address ' ~ item.ip ~ ' ' ~ item.mask] if item.ip is defined else []) + ['no shutdown'] }}"
-      loop: "{{ interfaces }}"
-      when: interfaces is defined
-
-    - name: Configure GRE tunnel settings
-      cisco.ios.ios_config:
-        parents: "interface {{ item.name }}"
-        lines:
-          - "tunnel_source {{ item.tunnel_source }}"
-          - "tunnel_destination {{ item.tunnel_destination }}"
-          - "tunnel_protection ipsec profile {{ item.tunnel_protection }}"
-      loop: "{{ interfaces }}"
-      when:
-        - interfaces is defined
-        - item.name is match('^Tunnel[0-9]+$')
+    # Subinterfaces need encapsulation BEFORE an IP address can be applied
     - name: Configure subinterface encapsulation
       cisco.ios.ios_config:
         parents: "interface {{ item.name }}"
         lines:
           - "encapsulation dot1Q {{ item.vlan }}"
-      loop: "{{ interfaces }}"
-      when:
-        - interfaces is defined
-        - item.vlan is defined
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.vlan is defined
+
+    # Description (optional), routed port (optional), IP (optional), no shutdown
+    - name: Configure interface settings
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines: >-
+          {{
+            (['description ' ~ item.description] if item.description is defined else [])
+            + (['no switchport'] if item.no_switchport | default(false) else [])
+            + (['ip address ' ~ item.ip ~ ' ' ~ item.mask] if item.ip is defined else [])
+            + ['no shutdown']
+          }}
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Configure GRE tunnel settings
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - "tunnel source {{ item.tunnel_source }}"
+          - "tunnel destination {{ item.tunnel_destination }}"
+          - "tunnel protection ipsec profile {{ item.tunnel_protection }}"
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.name is match('^Tunnel[0-9]+$')
+
+    # Port-channel membership (put on the physical member interfaces)
+    - name: Configure port-channel members
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - "channel-group {{ item.channel_group }} mode {{ item.channel_mode | default('active') }}"
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.channel_group is defined
+
+    # Trunk ports (also used for Port-channel interfaces): only native_vlan required
+    - name: Configure trunk interfaces
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - switchport mode trunk
+          - "switchport trunk native vlan {{ item.native_vlan }}"
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.mode | default('') == 'trunk'
+
+    # Access ports: access_vlan and voice_vlan required, portfast is automatic
     - name: Configure access interfaces
       cisco.ios.ios_config:
         parents: "interface {{ item.name }}"
         lines:
-          - "switchport mode {{ item.switchport_mode }}"
+          - switchport mode access
           - "switchport access vlan {{ item.access_vlan }}"
-          - "spanning-tree portfast"
-      loop: "{{ interfaces }}"
+          - "switchport voice vlan {{ item.voice_vlan }}"
+          - spanning-tree portfast
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.mode | default('') == 'access'
+
+    - name: Configure HSRP
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines: >-
+          {{
+            ['standby version ' ~ item.hsrp.version | default(2)]
+            + ['standby ' ~ item.hsrp.group ~ ' ip ' ~ item.hsrp.virtual_ip]
+            + (['standby ' ~ item.hsrp.group ~ ' priority ' ~ item.hsrp.priority] if item.hsrp.priority is defined else [])
+            + (['standby ' ~ item.hsrp.group ~ ' preempt'] if item.hsrp.preempt | default(false) else [])
+          }}
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.hsrp is defined
+
+    - name: Configure DHCP helper addresses
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines: "{{ item.helper_address | map('regex_replace', '^', 'ip helper-address ') | list }}"
+      loop: "{{ interfaces | default([]) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.helper_address is defined
