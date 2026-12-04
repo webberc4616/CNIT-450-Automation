@@ -116,22 +116,22 @@ misc_config:
     lines:
       - "aaa new-model"
   - description: "Configure RADIUS server"
-    parents: ["radius server AS-RAD"]
+    parents: ["radius server ISP-RAD"]
     lines:
       - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
       - "timeout 3"
       - "retransmit 2"
       - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
   - description: "Configure RADIUS server group"
-    parents: ["aaa group server radius AS-RAD-GRP"]
+    parents: ["aaa group server radius ISP-RAD-GRP"]
     lines:
-      - "server name AS-RAD"
+      - "server name ISP-RAD"
   - description: "Configure RADIUS source interface and AAA policies"
     lines:
       - "ip radius source-interface Loopback0"
-      - "aaa authentication login LOGIN group AS-RAD-GRP local"
-      - "aaa authorization exec EXEC group AS-RAD-GRP local"
-      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa authentication login LOGIN group ISP-RAD-GRP local"
+      - "aaa authorization exec EXEC group ISP-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group ISP-RAD-GRP"
       - "aaa authentication login CONSOLE local"
   - description: "Configure VTY authentication"
     parents: ["line vty 0 4"]
