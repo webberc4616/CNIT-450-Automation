@@ -115,7 +115,7 @@ misc_config:
       - "mpls mtu override 1508"
       - "mpls ip"
 
-   - description: "Enable AAA"
+  - description: "Enable AAA"
     lines:
       - "aaa new-model"
   - description: "Configure RADIUS server"
@@ -134,7 +134,7 @@ misc_config:
       - "ip radius source-interface Loopback0"
       - "aaa authentication login LOGIN group ISP-RAD-GRP local"
       - "aaa authorization exec EXEC group ISP-RAD-GRP local"
-      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa accounting exec ACCT start-stop group ISP-RAD-GRP"
       - "aaa authentication login CONSOLE local"
   - description: "Configure VTY authentication"
     parents: ["line vty 0 4"]
