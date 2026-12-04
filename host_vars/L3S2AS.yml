@@ -190,8 +190,6 @@ misc_config:
       - "name Servers"
       - "vlan 999"
       - "name Native"
-  
-
   - description: "Hostname and routing"
     lines:
       - "hostname L3S2AS"
@@ -325,3 +323,4 @@ misc_config:
     lines:
       - "transport input ssh"
       - "login local"
+      - "crypto key generate rsa modulus 2048"

@@ -30,3 +30,11 @@
       when:
         - interfaces is defined
         - item.vlan is defined
+    - name: Configure access interfaces
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines:
+          - "switchport mode {{ item.switchport_mode }}"
+          - "switchport access vlan {{ item.access_vlan }}"
+          - "spanning-tree portfast"
+      loop: "{{ interfaces }}"

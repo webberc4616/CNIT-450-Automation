@@ -193,8 +193,6 @@ misc_config:
       - "name Servers"
       - "vlan 999"
       - "name Native"
-  
-
   - description: "Hostname and routing"
     lines:
       - "hostname L3S1AS"
@@ -328,6 +326,13 @@ misc_config:
       - "login authentication LOGIN"
       - "authorization exec EXEC"
       - "transport input ssh"
+  - description: "Configure SSH"
+    parents: ["line vty 0 15"]
+    lines:
+      - "transport input ssh"
+      - "login local"
+      - "crypto key generate rsa modulus 2048"
+  - description: "Configure SNMP community"
   - description: "Enable IPv6 routing"
     lines:
       - "ipv6 unicast-routing"
