@@ -1,7 +1,3 @@
----
-
-enable_ipv6_routing: true
- 
 interfaces:
   - name: GigabitEthernet0/0/0
     description: "to R5AS"
@@ -12,27 +8,33 @@ interfaces:
     ip: 10.47.208.14
     mask: 255.255.255.252
   - name: Tunnel0
+    description: "GRE tunnel to R5AS"
     ip: 10.47.242.1
     mask: 255.255.255.252
     tunnel_source: GigabitEthernet0/0/0
-    tunnel_destination: 10.47.208.18
-    tunnel_protection: ipsec profile GRE-IPSEC-PROFILE
- 
+    tunnel_destination: 10.47.240.18
+    tunnel_protection: GRE-IPSEC-PROFILE
+  - name: Loopback0   # INFERRED - not in the source doc (R1-R5 use 10.47.209.1/2/6, L3S1/L3S2 use .3/.4); confirm
+    description: "Loopback interface"
+    ip: 10.47.209.5
+    mask: 255.255.255.255
+
 misc_config:
-  - description: "Hostname and routing"
+  - description: "Hostname"
     lines:
       - "hostname R4AS"
-      - "ip routing"
+  - description: "IPv6 routing"
+    lines:
+      - "ipv6 unicast-routing"
   - description: "Configure SSH and local authentication"
     lines:
-        - "ip domain-name kevtechops.net"
-        - "Username as_admin privilege 15 secret as_secret"
-        - "crypto key generate rsa modulus 2048"
-  - description: "Configure VTY lines for SSH"
-    parents: ["line vty 0 4"]
+      - "ip domain-name kevtechops.net"
+      - "username as_admin privilege 15 secret as_secret"
+      - "ip ssh version 2"
+  # Run once, then delete this entry (it prompts if keys already exist)
+  - description: "Generate RSA keys"
     lines:
-        - "transport input ssh"
-        - "login local"
+      - "crypto key generate rsa modulus 2048"
   - description: "Configure logging and timestamps"
     lines:
       - "logging host 10.47.78.108"
@@ -44,31 +46,29 @@ misc_config:
   - description: "Configure ISAKMP policy"
     parents: ["crypto isakmp policy 10"]
     lines:
-      - " encr aes"
-      - " hash sha256"
-      - " authentication pre-share"
-      - " group 14"
+      - "encr aes"
+      - "hash sha256"
+      - "authentication pre-share"
+      - "group 14"
   - description: "Configure IPsec transform set"
     parents: ["crypto ipsec transform-set GRE-IPSEC esp-aes esp-sha256-hmac"]
     lines:
-      - " mode transport"
+      - "mode transport"
   - description: "Configure IPsec profile"
     parents: ["crypto ipsec profile GRE-IPSEC-PROFILE"]
     lines:
-      - " set transform-set GRE-IPSEC"
-  - description: "Confgiure ISAKMP pre shared key"
+      - "set transform-set GRE-IPSEC"
+  - description: "Configure ISAKMP pre-shared key"
     lines:
       - "crypto isakmp key kevtechops address 10.47.240.18"
-  - description: "EIGRP base"
-    parents: ["router eigrp KevOpsAS"]
-    lines:
-      - "eigrp router-id 10.47.209.5"
   - description: "EIGRP AF base"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515"]
     lines:
+      - "eigrp router-id 10.47.209.5"
       - "network 10.47.208.12 0.0.0.3"
       - "network 10.47.240.16 0.0.0.3"
       - "network 10.47.242.0 0.0.0.3"
+      - "network 10.47.209.5 0.0.0.0"
   - description: "EIGRP default af-interface passive"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface default"]
     lines:
@@ -76,8 +76,8 @@ misc_config:
   - description: "EIGRP active interface GigabitEthernet0/0/1"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet0/0/1"]
     lines:
-      - "no passive-interface"
       - "summary-address 10.47.224.0 255.255.224.0"
+      - "no passive-interface"
   - description: "EIGRP active interface GigabitEthernet0/0/0"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet0/0/0"]
     lines:
@@ -111,12 +111,13 @@ misc_config:
       - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
       - "aaa authentication login CONSOLE local"
   - description: "Configure console authentication"
-    parents: ["line console 0"]
+    parents: ["line con 0"]
     lines:
       - "login authentication CONSOLE"
-  - description: "Configure VTY authentication"
+  - description: "Configure VTY lines (SSH + AAA)"
     parents: ["line vty 0 4"]
     lines:
+      - "transport input ssh"
       - "login authentication LOGIN"
       - "authorization exec EXEC"
-      - "transport input ssh"
+      - "accounting exec ACCT"

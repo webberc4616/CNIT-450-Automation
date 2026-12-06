@@ -1,79 +1,79 @@
-enable_ipv6_routing: true
- 
+# NOTE: the source doc says not to copy/paste this router's config. Only the intent was extracted; platform boilerplate
+# (vrf Mgmt-intf, license, redundancy, http server, wsma) is intentionally left out. AAA/SNMP were added to match the other AS devices.
 interfaces:
-  - name: GigabitEthernet0/0/0
+  - name: GigabitEthernet0/0
     description: "to R4AS"
     ip: 10.47.240.18
     mask: 255.255.255.252
-  - name: GigabitEthernet0/1
-    description: "Trunk to switch"
-    enabled: true
   - name: Tunnel0
+    description: "GRE tunnel to R4AS"
     ip: 10.47.242.2
     mask: 255.255.255.252
-    tunnel_source: GigabitEthernet0/0/0
+    tunnel_source: GigabitEthernet0/0
     tunnel_destination: 10.47.240.17
-    tunnel_protection: ipsec profile GRE-IPSEC-PROFILE
+    tunnel_protection: GRE-IPSEC-PROFILE
+  - name: GigabitEthernet0/1   # parent of the subinterfaces, needs no shutdown
   - name: GigabitEthernet0/1.10
     description: "VLAN 10 subinterface"
     ip: 10.47.224.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 10
   - name: GigabitEthernet0/1.20
     description: "VLAN 20 subinterface"
     ip: 10.47.226.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 20
   - name: GigabitEthernet0/1.30
     description: "VLAN 30 subinterface"
     ip: 10.47.228.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 30
   - name: GigabitEthernet0/1.40
     description: "VLAN 40 subinterface"
     ip: 10.47.230.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 40
   - name: GigabitEthernet0/1.50
     description: "VLAN 50 subinterface"
     ip: 10.47.232.1
-    mask: 255.255.255.224 
+    mask: 255.255.254.0
     vlan: 50
   - name: GigabitEthernet0/1.60
     description: "VLAN 60 subinterface"
     ip: 10.47.234.1
-    mask: 255.255.255.254
+    mask: 255.255.254.0
     vlan: 60
   - name: GigabitEthernet0/1.70
     description: "VLAN 70 subinterface"
     ip: 10.47.236.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 70
   - name: GigabitEthernet0/1.80
     description: "VLAN 80 subinterface"
     ip: 10.47.238.1
-    mask: 255.255.255.224
+    mask: 255.255.254.0
     vlan: 80
-  - name: lo0
+  - name: Loopback0
     description: "Loopback interface"
     ip: 10.47.209.6
     mask: 255.255.255.255
- 
+
 misc_config:
-  - description: "Hostname and routing"
+  - description: "Hostname"
     lines:
       - "hostname R5AS"
-      - "ip routing"
+  - description: "IPv6 routing"
+    lines:
+      - "ipv6 unicast-routing"
   - description: "Configure SSH and local authentication"
     lines:
-        - "ip domain-name kevtechops.net"
-        - "Username as_admin privilege 15 secret as_secret"
-        - "crypto key generate rsa modulus 2048"
-  - description: "Configure VTY lines for SSH"
-    parents: ["line vty 0 4"]
+      - "ip domain-name kevtechops.net"
+      - "username as_admin privilege 15 secret as_secret"
+      - "ip ssh version 2"
+  # Run once, then delete this entry (it prompts if keys already exist)
+  - description: "Generate RSA keys"
     lines:
-        - "transport input ssh"
-        - "login local"
+      - "crypto key generate rsa modulus 2048"
   - description: "Configure logging and timestamps"
     lines:
       - "logging host 10.47.78.108"
@@ -85,64 +85,80 @@ misc_config:
   - description: "Configure ISAKMP policy"
     parents: ["crypto isakmp policy 10"]
     lines:
-      - " encr aes"
-      - " hash sha256"
-      - " authentication pre-share"
-      - " group 14"
+      - "encr aes"
+      - "hash sha256"
+      - "authentication pre-share"
+      - "group 14"
   - description: "Configure IPsec transform set"
     parents: ["crypto ipsec transform-set GRE-IPSEC esp-aes esp-sha256-hmac"]
     lines:
-      - " mode transport"
+      - "mode transport"
   - description: "Configure IPsec profile"
     parents: ["crypto ipsec profile GRE-IPSEC-PROFILE"]
     lines:
-      - " set transform-set GRE-IPSEC"
-  - description: "Confgiure ISAKMP pre shared key"
+      - "set transform-set GRE-IPSEC"
+  - description: "Configure ISAKMP pre-shared key"
     lines:
       - "crypto isakmp key kevtechops address 10.47.240.17"
-  - description: "EIGRP base"
-    parents: ["router eigrp KevOpsAS"]
-    lines:
-      - "eigrp router-id 10.47.209.6"
   - description: "EIGRP AF base"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515"]
     lines:
+      - "eigrp router-id 10.47.209.6"
+      - "network 10.47.224.0 0.0.1.255"
+      - "network 10.47.226.0 0.0.1.255"
+      - "network 10.47.228.0 0.0.1.255"
+      - "network 10.47.230.0 0.0.1.255"
+      - "network 10.47.232.0 0.0.1.255"
+      - "network 10.47.234.0 0.0.1.255"
+      - "network 10.47.236.0 0.0.1.255"
+      - "network 10.47.238.0 0.0.1.255"
       - "network 10.47.240.16 0.0.0.3"
       - "network 10.47.242.0 0.0.0.3"
-      - "network 10.47.224.0 0.0.0.31"
-      - "network 10.47.226.0 0.0.0.31"
-      - "network 10.47.228.0 0.0.0.31"
-      - "network 10.47.230.0 0.0.0.31"
-      - "network 10.47.232.0 0.0.0.31"
-      - "network 10.47.234.0 0.0.0.31"
-      - "network 10.47.236.0 0.0.0.31"
-      - "network 10.47.238.0 0.0.0.31"
       - "network 10.47.209.6 0.0.0.0"
-
   - description: "EIGRP default af-interface passive"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface default"]
     lines:
       - "passive-interface"
-  - description: "EIGRP active interface GigabitEthernet0/0/0"
-    parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet0/0/0"]
+  - description: "EIGRP active interface GigabitEthernet0/0"
+    parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet0/0"]
     lines:
       - "no passive-interface"
   - description: "EIGRP active interface Tunnel0"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface Tunnel0"]
     lines:
       - "no passive-interface"
-  - description: "Configure global services"
+  - description: "Configure SNMP community"
     lines:
-      - "no ip http server"
-      - "ip http secure-server"
-      - "ip tftp source-interface GigabitEthernet0"
-  - description: "Configure auxiliary line"
-    parents: ["line aux 0"]
+      - "snmp-server community KEVTECHOPS69ASZBX RO"
+  - description: "Enable AAA"
     lines:
-      - "stopbits 1"
-  - description: "Configure WSMA agents"
+      - "aaa new-model"
+  - description: "Configure RADIUS server"
+    parents: ["radius server AS-RAD"]
     lines:
-      - "wsma agent exec"
-      - "wsma agent config"
-      - "wsma agent filesys"
-      - "wsma agent notify"
+      - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
+      - "timeout 3"
+      - "retransmit 2"
+      - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
+  - description: "Configure RADIUS server group"
+    parents: ["aaa group server radius AS-RAD-GRP"]
+    lines:
+      - "server name AS-RAD"
+  - description: "Configure RADIUS source interface and AAA policies"
+    lines:
+      - "ip radius source-interface Loopback0"
+      - "aaa authentication login LOGIN group AS-RAD-GRP local"
+      - "aaa authorization exec EXEC group AS-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa authentication login CONSOLE local"
+  - description: "Configure console authentication"
+    parents: ["line con 0"]
+    lines:
+      - "login authentication CONSOLE"
+  - description: "Configure VTY lines (SSH + AAA)"
+    parents: ["line vty 0 4"]
+    lines:
+      - "transport input ssh"
+      - "login authentication LOGIN"
+      - "authorization exec EXEC"
+      - "accounting exec ACCT"

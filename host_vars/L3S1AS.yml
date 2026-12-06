@@ -1,48 +1,83 @@
----
-enable_ipv6_routing: true
-
 interfaces:
   - name: GigabitEthernet1/0/1
-    description: "to ASR1"
+    description: "ASR1"
     no_switchport: true
     ip: 10.47.208.2
     mask: 255.255.255.252
   - name: GigabitEthernet1/0/2
-    description: "to ASL3SW2"
+    description: "ASL3SW2"
+    no_switchport: true
     ip: 10.47.208.9
     mask: 255.255.255.252
-    no_switchport: true
   - name: GigabitEthernet1/0/3
-    description: "to ASL2SW1"
+    description: "ASL2SW1"
     mode: trunk
     native_vlan: 999
   - name: GigabitEthernet1/0/4
-    description: "to ASL2SW2"
+    description: "ASL2SW2"
     mode: trunk
     native_vlan: 999
+  - name: GigabitEthernet1/0/8
+    description: "voip device"
+    mode: access
+    access_vlan: 50
+    voice_vlan: 70
+  - name: GigabitEthernet1/0/9
+    description: "voip device"
+    mode: access
+    access_vlan: 50
+    voice_vlan: 70
+  - name: GigabitEthernet1/0/10
+    description: "voip device"
+    mode: access
+    access_vlan: 50
+    voice_vlan: 70
+  - name: GigabitEthernet1/0/11
+    description: "voip device"
+    mode: access
+    access_vlan: 50
+    voice_vlan: 70
+  - name: GigabitEthernet1/0/12
+    description: "voip device"
+    mode: access
+    access_vlan: 50
+    voice_vlan: 70
   - name: GigabitEthernet1/0/23
     mode: trunk
     native_vlan: 999
   - name: GigabitEthernet1/0/24
-    description: "to AS-Server nic1"
+    description: "AS-Server nic1"
     mode: trunk
     native_vlan: 999
+  - name: GigabitEthernet1/0/13
+    mode: access
+    access_vlan: 50
+  - name: GigabitEthernet1/0/14
+    mode: access
+    access_vlan: 50
+  - name: GigabitEthernet1/0/15
+    mode: access
+    access_vlan: 50
+  - name: Loopback0
+    description: "Loopback interface"
+    ip: 10.47.209.3
+    mask: 255.255.255.255
   - name: Vlan10
     description: "Management VLAN"
     ip: 10.47.192.1
     mask: 255.255.255.0
-    hsrp: 
+    hsrp:
       version: 2
       group: 10
       virtual_ip: 10.47.192.254
       priority: 110
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan15
     description: "Wireless VLAN"
     ip: 10.47.193.1
@@ -53,12 +88,12 @@ interfaces:
       virtual_ip: 10.47.193.254
       priority: 110
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan20
     description: "HR"
     ip: 10.47.194.1
@@ -69,12 +104,12 @@ interfaces:
       virtual_ip: 10.47.195.254
       priority: 110
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan30
     description: "Finance"
     ip: 10.47.196.1
@@ -85,12 +120,12 @@ interfaces:
       virtual_ip: 10.47.197.254
       priority: 110
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan40
     description: "Executives"
     ip: 10.47.198.1
@@ -101,12 +136,12 @@ interfaces:
       virtual_ip: 10.47.199.254
       priority: 110
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan50
     description: "Users"
     ip: 10.47.200.1
@@ -116,12 +151,12 @@ interfaces:
       group: 50
       virtual_ip: 10.47.201.254
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan60
     description: "Guests"
     ip: 10.47.202.1
@@ -131,12 +166,12 @@ interfaces:
       group: 60
       virtual_ip: 10.47.203.254
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan70
     description: "Voice"
     ip: 10.47.204.1
@@ -146,12 +181,12 @@ interfaces:
       group: 70
       virtual_ip: 10.47.205.254
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
   - name: Vlan80
     description: "Servers"
     ip: 10.47.206.1
@@ -161,47 +196,119 @@ interfaces:
       group: 80
       virtual_ip: 10.47.207.254
       preempt: true
-      timers: "msec 500 msec 1500"
+      timers_msec: [500, 1500]
       track: 100
       track_decrement: 20
-    helper_addresses:
-        - 10.47.206.101
-        - 10.47.206.102
-  - name: Lo0
-    description: "Loopback Interface"
-    ip: 10.47.209.3
-    mask: 255.255.255.255
+    helper_address:
+      - 10.47.206.101
+      - 10.47.206.102
 
 misc_config:
-  - description: "VLANS"
-    lines:
-      - "vlan 10"
-      - "name Management"
-      - "vlan 15"
-      - "name Wireless"
-      - "vlan 20"
-      - "name HR"
-      - "vlan 30"
-      - "name Finance"
-      - "vlan 40"
-      - "name Executives"
-      - "vlan 50"
-      - "name Users"
-      - "vlan 60"
-      - "name Guests"
-      - "vlan 70"
-      - "name Voice"
-      - "vlan 80"
-      - "name Servers"
-      - "vlan 999"
-      - "name Native"
-  - description: "Hostname and routing"
+  - description: "Hostname"
     lines:
       - "hostname L3S1AS"
+  - description: "Routing"
+    lines:
       - "ip routing"
+      - "ipv6 unicast-routing"
+  - description: "VTP"
+    lines:
+      - "vtp version 2"
+      - "vtp mode transparent"
+      - "vtp domain KEVTECHOPS_AS"
+  - description: "VLAN 10"
+    parents: ["vlan 10"]
+    lines:
+      - "name Management"
+  - description: "VLAN 15"
+    parents: ["vlan 15"]
+    lines:
+      - "name Wireless"
+  - description: "VLAN 20"
+    parents: ["vlan 20"]
+    lines:
+      - "name HR"
+  - description: "VLAN 30"
+    parents: ["vlan 30"]
+    lines:
+      - "name Finance"
+  - description: "VLAN 40"
+    parents: ["vlan 40"]
+    lines:
+      - "name Executives"
+  - description: "VLAN 50"
+    parents: ["vlan 50"]
+    lines:
+      - "name Users"
+  - description: "VLAN 60"
+    parents: ["vlan 60"]
+    lines:
+      - "name Guests"
+  - description: "VLAN 70"
+    parents: ["vlan 70"]
+    lines:
+      - "name Voice"
+  - description: "VLAN 80"
+    parents: ["vlan 80"]
+    lines:
+      - "name Servers"
+  - description: "VLAN 999"
+    parents: ["vlan 999"]
+    lines:
+      - "name Native"
+  - description: "Configure SSH and local authentication"
+    lines:
+      - "ip domain-name kevtechops.net"
+      - "username as_admin privilege 15 secret as_secret"
+      - "ip ssh version 2"
+  # Run once, then delete this entry (it prompts if keys already exist)
+  - description: "Generate RSA keys"
+    lines:
+      - "crypto key generate rsa modulus 2048"
+  - description: "Configure logging and timestamps"
+    lines:
+      - "logging host 10.47.78.108"
+      - "logging trap informational"
+      - "logging source-interface Vlan10"
+      - "service timestamps log datetime msec localtime show-timezone"
+      - "service sequence-numbers"
+      - "logging origin-id hostname"
+  - description: "IP SLA 1"
+    parents: ["ip sla 1"]
+    lines:
+      - "icmp-echo 10.47.17.4 source-interface GigabitEthernet1/0/1"
+      - "timeout 500"
+      - "frequency 1"
+  - description: "IP SLA 2"
+    parents: ["ip sla 2"]
+    lines:
+      - "icmp-echo 10.47.17.1 source-interface GigabitEthernet1/0/1"
+      - "timeout 500"
+      - "frequency 1"
+  - description: "IP SLA schedules"
+    lines:
+      - "ip sla schedule 1 life forever start-time now"
+      - "ip sla schedule 2 life forever start-time now"
+  - description: "Tracked objects"
+    lines:
+      - "track 10 ip sla 1 reachability"
+      - "track 20 ip sla 2 reachability"
+      - "track 30 interface GigabitEthernet1/0/1 line-protocol"
+  - description: "Track 50 (ISP reachability, OR)"
+    parents: ["track 50 list boolean or"]
+    lines:
+      - "object 10"
+      - "object 20"
+  - description: "Track 100 (overall upstream health, AND)"
+    parents: ["track 100 list boolean and"]
+    lines:
+      - "object 30"
+      - "object 50"
+      - "delay up 30 down 1"
   - description: "EIGRP AF base"
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515"]
     lines:
+      - "eigrp router-id 10.47.209.3"
       - "network 10.47.192.0 0.0.0.255"
       - "network 10.47.193.0 0.0.0.255"
       - "network 10.47.194.0 0.0.1.255"
@@ -227,76 +334,9 @@ misc_config:
     parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet1/0/2"]
     lines:
       - "no passive-interface"
-  - description: "EIGRP active interface GigabitEthernet1/0/3"
-    parents: ["router eigrp KevOpsAS", "address-family ipv4 unicast autonomous-system 65515", "af-interface GigabitEthernet1/0/3"]
-    lines:
-      - "no passive-interface"
-  - description: "Configure VoIP ports"
-    parents: ["interface range GigabitEthernet1/0/8 - 12"]
-    lines:
-      - "description voip device"
-      - "switchport voice vlan 70"
-      - "switchport access vlan 50"
-
-  - description: "Configure access ports"
-    parents: ["interface range GigabitEthernet1/0/13 - 15"]
-    lines:
-      - "switchport mode access"
-      - "switchport access vlan 50"
-      - "no shutdown"
-  - description: "IP SLA 1"
-    parents: ["ip sla 1"]
-    lines:
-      - "icmp-echo 10.47.17.4 source-interface GigabitEthernet1/0/1"
-      - "timeout 500"
-      - "frequency 1"
-
-  - description: "IP SLA 2"
-    parents: ["ip sla 2"]
-    lines:
-      - "icmp-echo 10.47.17.1 source-interface GigabitEthernet1/0/1"
-      - "timeout 500"
-      - "frequency 1"
-
-  - description: "Schedule IP SLA"
-    lines:
-      - "ip sla schedule 1 life forever start-time now"
-      - "ip sla schedule 2 life forever start-time now"
-  - description: "Track IP SLA 1"
-    lines:
-      - "track 10 ip sla 1 reachability"
-
-  - description: "Track IP SLA 2"
-    lines:
-      - "track 20 ip sla 2 reachability"
-
-  - description: "Track interface"
-    lines:
-      - "track 30 interface GigabitEthernet1/0/1 line-protocol"
-
-  - description: "Track SLA list"
-    parents: ["track 50 list boolean or"]
-    lines:
-      - "object 10"
-      - "object 20"
-
-  - description: "Track combined list"
-    parents: ["track 100 list boolean and"]
-    lines:
-      - "object 30"
-      - "object 50"
-      - "delay up 30 down 1"
   - description: "Configure SNMP community"
     lines:
       - "snmp-server community KEVTECHOPS69ASZBX RO"
-  - description: "Configure logging"
-    lines:
-      - "logging host 10.47.78.108"
-      - "logging trap informational"
-      - "logging source-interface Vlan10"
-      - "service timestamps log datetime localtime show-timezone"
-      - "service sequence-numbers"
-      - "logging origin-id hostname"
   - description: "Enable AAA"
     lines:
       - "aaa new-model"
@@ -313,28 +353,19 @@ misc_config:
       - "server name AS-RAD"
   - description: "Configure RADIUS source interface and AAA policies"
     lines:
-      - "ip radius source-interface Loopback0"
+      - "ip radius source-interface Vlan10"
       - "aaa authentication login LOGIN group AS-RAD-GRP local"
       - "aaa authorization exec EXEC group AS-RAD-GRP local"
       - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
       - "aaa authentication login CONSOLE local"
   - description: "Configure console authentication"
-    parents: ["line console 0"]
+    parents: ["line con 0"]
     lines:
       - "login authentication CONSOLE"
-  - description: "Configure VTY authentication"
-    parents: ["line vty 0 4"]
-    lines:
-      - "login authentication LOGIN"
-      - "authorization exec EXEC"
-      - "transport input ssh"
-  - description: "Configure SSH"
+  - description: "Configure VTY lines (SSH + AAA)"
     parents: ["line vty 0 15"]
     lines:
       - "transport input ssh"
-      - "login local"
-      - "crypto key generate rsa modulus 2048"
-  - description: "Configure SNMP community"
-  - description: "Enable IPv6 routing"
-    lines:
-      - "ipv6 unicast-routing"
+      - "login authentication LOGIN"
+      - "authorization exec EXEC"
+      - "accounting exec ACCT"

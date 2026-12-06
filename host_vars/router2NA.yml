@@ -1,6 +1,3 @@
----
-enable_ipv6_routing: true
- 
 interfaces:
   - name: GigabitEthernet0/0/0
     description: "to ISPS1"
@@ -11,24 +8,26 @@ interfaces:
     ip: 10.47.80.5
     mask: 255.255.255.252
   - name: Loopback0
+    description: "Loopback interface"
     ip: 10.47.81.2
     mask: 255.255.255.255
- 
+
 misc_config:
-  - description: "Hostname and routing"
+  - description: "Hostname"
     lines:
       - "hostname R2NA"
-      - "ip routing"
+  - description: "IPv6 routing"
+    lines:
+      - "ipv6 unicast-routing"
   - description: "Configure SSH and local authentication"
     lines:
-        - "ip domain-name kevtechops.net"
-        - "Username na_admin privilege 15 secret na_secret"
-        - "crypto key generate rsa modulus 2048"
-  - description: "Configure VTY lines for SSH"
-    parents: ["line vty 0 4"]
+      - "ip domain-name kevtechops.net"
+      - "username na_admin privilege 15 secret na_secret"
+      - "ip ssh version 2"
+  # Run once, then delete this entry (it prompts if keys already exist)
+  - description: "Generate RSA keys"
     lines:
-        - "transport input ssh"
-        - "login local"
+      - "crypto key generate rsa modulus 2048"
   - description: "Configure logging and timestamps"
     lines:
       - "logging host 10.47.78.108"
@@ -39,8 +38,8 @@ misc_config:
       - "logging origin-id hostname"
   - description: "Prefix-lists"
     lines:
-      - "ip prefix-list NA_BLOCK permit 10.47.64.0/19"
-      - "ip prefix-list NA_BLOCK permit 10.47.96.0/19"
+      - "ip prefix-list NA_BLOCK seq 5 permit 10.47.64.0/19"
+      - "ip prefix-list NA_BLOCK seq 10 permit 10.47.96.0/19"
       - "ip prefix-list NA_INBOUND seq 5 permit 10.47.128.0/19 le 32"
       - "ip prefix-list NA_INBOUND seq 10 permit 10.47.160.0/19 le 32"
       - "ip prefix-list NA_INBOUND seq 15 permit 10.47.192.0/19 le 32"
@@ -49,36 +48,35 @@ misc_config:
       - "ip prefix-list NA_INBOUND seq 30 permit 10.48.32.0/19 le 32"
       - "ip prefix-list NA_INBOUND seq 35 permit 0.0.0.0/0"
   - description: "Route-map EIGRP-BGP"
-    parents: ["route-map EIGRP-BGP"]
+    parents: ["route-map EIGRP-BGP permit 10"]
     lines:
       - "match ip address prefix-list NA_BLOCK"
   - description: "Route-map BGP-EIGRP"
-    parents: ["route-map BGP-EIGRP"]
+    parents: ["route-map BGP-EIGRP permit 10"]
     lines:
       - "match ip address prefix-list NA_INBOUND"
       - "set metric 100000 100 255 1 1500"
   - description: "BGP base"
     parents: ["router bgp 65510"]
     lines:
+      - "timers bgp 5 15"
       - "bgp router-id 10.47.81.2"
+      - "neighbor 10.47.116.1 description to ISPS1"
       - "neighbor 10.47.116.1 remote-as 64512"
+      - "neighbor 10.47.81.1 description to R1NA"
       - "neighbor 10.47.81.1 remote-as 65510"
       - "neighbor 10.47.81.1 update-source Loopback0"
-      - "neighbor 10.47.81.1 ebgp-multihop"
-      - "neighbor 10.47.81.1 next-hop-self"
   - description: "BGP IPv4 AF"
-    parents: ["router bgp 65510", "address-family ipv4 unicast"]
+    parents: ["router bgp 65510", "address-family ipv4"]
     lines:
-      - "neighbor 10.47.116.1 activate"
       - "network 10.47.81.2 mask 255.255.255.255"
       - "redistribute eigrp 65510 route-map EIGRP-BGP"
-  - description: "EIGRP base"
-    parents: ["router eigrp KevOpsAS"]
-    lines:
-      - "eigrp router-id 10.47.81.2"
+      - "neighbor 10.47.116.1 activate"
+      - "neighbor 10.47.81.1 next-hop-self"
   - description: "EIGRP AF base"
     parents: ["router eigrp KevOpsNA", "address-family ipv4 unicast autonomous-system 65510"]
     lines:
+      - "eigrp router-id 10.47.81.2"
       - "network 10.47.80.4 0.0.0.3"
       - "network 10.47.81.2 0.0.0.0"
   - description: "EIGRP default af-interface passive"
@@ -95,35 +93,36 @@ misc_config:
       - "redistribute bgp 65510 route-map BGP-EIGRP"
   - description: "Configure SNMP community"
     lines:
-      - "snmp-server community KEVTECHOPS69NAZBX RO"
+      - "snmp-server community KEVTECHOPS25NAZBX RO"
   - description: "Enable AAA"
     lines:
       - "aaa new-model"
   - description: "Configure RADIUS server"
-    parents: ["radius server AS-RAD"]
+    parents: ["radius server NA-RAD"]
     lines:
       - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
       - "timeout 3"
       - "retransmit 2"
       - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
   - description: "Configure RADIUS server group"
-    parents: ["aaa group server radius AS-RAD-GRP"]
+    parents: ["aaa group server radius NA-RAD-GRP"]
     lines:
       - "server name NA-RAD"
   - description: "Configure RADIUS source interface and AAA policies"
     lines:
       - "ip radius source-interface Loopback0"
-      - "aaa authentication login LOGIN group AS-RAD-GRP local"
-      - "aaa authorization exec EXEC group AS-RAD-GRP local"
-      - "aaa accounting exec ACCT start-stop group AS-RAD-GRP"
+      - "aaa authentication login LOGIN group NA-RAD-GRP local"
+      - "aaa authorization exec EXEC group NA-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group NA-RAD-GRP"
       - "aaa authentication login CONSOLE local"
   - description: "Configure console authentication"
-    parents: ["line console 0"]
+    parents: ["line con 0"]
     lines:
       - "login authentication CONSOLE"
-  - description: "Configure VTY authentication"
+  - description: "Configure VTY lines (SSH + AAA)"
     parents: ["line vty 0 4"]
     lines:
+      - "transport input ssh"
       - "login authentication LOGIN"
       - "authorization exec EXEC"
-      - "transport input ssh"
+      - "accounting exec ACCT"
