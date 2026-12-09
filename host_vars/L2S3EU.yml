@@ -65,3 +65,37 @@ misc_config:
   - description: "Configure SNMP community"
     lines:
       - "snmp-server community KEVTECHOPS69EUZBX RO"
+
+  - description: "Enable AAA"
+    lines:
+      - "aaa new-model"
+  - description: "Configure RADIUS server"
+    parents: ["radius server EU-RAD"]
+    lines:
+      - "address ipv4 10.47.78.108 auth-port 1812 acct-port 1813"
+      - "timeout 3"
+      - "retransmit 2"
+      - "key j0gwMJa6UOfZbMaPIxMxWFO5qFM3ymkUol5MpiwfY8x8UStlt03PhSychkkQImlgFyQYOGdo6xji0qOtNbNmoqOMvqilQda7LnwI7hs0hu1eorhK3Dwp7JeIWAK9Rhkb"
+  - description: "Configure RADIUS server group"
+    parents: ["aaa group server radius EU-RAD-GRP"]
+    lines:
+      - "server name EU-RAD"
+  - description: "Configure RADIUS source interface and AAA policies"
+    lines:
+      - "ip radius source-interface Loopback0"
+      - "aaa authentication login LOGIN group EU-RAD-GRP local"
+      - "aaa authorization exec EXEC group EU-RAD-GRP local"
+      - "aaa accounting exec ACCT start-stop group EU-RAD-GRP"
+      - "aaa authentication login CONSOLE local"
+  - description: "Configure console authentication"
+    parents: ["line con 0"]
+    lines:
+      - "login authentication CONSOLE"
+  - description: "Configure VTY lines (SSH + AAA)"
+    parents: ["line vty 0 15"]
+    lines:
+      - "transport input ssh"
+      - "exec-timeout 10 0"
+      - "login authentication LOGIN"
+      - "authorization exec EXEC"
+      - "accounting exec ACCT"
