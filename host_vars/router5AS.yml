@@ -1,5 +1,3 @@
-# NOTE: the source doc says not to copy/paste this router's config. Only the intent was extracted; platform boilerplate
-# (vrf Mgmt-intf, license, redundancy, http server, wsma) is intentionally left out. AAA/SNMP were added to match the other AS devices.
 interfaces:
   - name: GigabitEthernet0/0
     description: "to R4AS"
